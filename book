@@ -1,0 +1,89 @@
+import csv
+
+#Задание 1
+def get_books(filename):
+    books = []
+    try:
+        with open(filename, 'r', encoding='utf-8') as csvfile:
+            reader = csv.reader(csvfile, delimiter='|')
+            rows = list(reader)
+            if not rows:
+                return []
+            headers = rows[0]
+            books.append(headers)
+            for row in rows[1:]:
+                processed_row = [row[0], row[1], row[2], int(row[3]), float(row[4])]
+                books.append(processed_row)
+    except FileNotFoundError:
+        print(f"Ошибка: Файл '{filename}' не найден.")
+        return []
+    except Exception as e:
+        print(f"Произошла ошибка при чтении файла: {e}")
+        return []
+    return books
+
+#Задание 2
+def filtered_books(books_list, search_term):
+    if not books_list or len(books_list) < 2:
+        return []
+    headers = books_list[0]
+    data_rows = books_list[1:]
+    filtered_data = []
+    try:
+        title_idx = headers.index('title')
+        author_idx = headers.index('author')
+    except ValueError:
+        print("Ошибка: Не найдены колонки 'title' или 'author' в заголовках.")
+        return []
+    for book in data_rows:
+        if search_term.lower() in book[title_idx].lower():
+            new_book_row = [book[0], f"{book[title_idx]}, {book[author_idx]}", book[3], book[4]]
+            filtered_data.append(new_book_row)
+    if not filtered_data:
+        return []
+    new_headers = ['isbn', 'title, author', 'quantity', 'price']
+    return [new_headers] + filtered_data
+
+#Задание 3
+def calculate_totals(filtered_books_list):
+    if not filtered_books_list or len(filtered_books_list) < 2:
+        return []
+    data_rows = filtered_books_list[1:]
+    totals = []
+    for book in data_rows:
+        isbn = book[0]
+        quantity = book[2]
+        price = book[3]
+        total_price = quantity * price
+        totals.append((isbn, total_price))
+    return totals
+
+
+if __name__ == '__main__':
+    
+    sample_csv_content = """isbn|title|author|quantity|price
+978-1-43545-500-9|Python Programming for the Absolute Beginner|Michael Dawson|10|18.90
+978-0-59600-372-2|XSLT Cookbook|Sal Mangano|15|34.60
+978-0-32168-056-3|Programming in Python 3|Mark Summerfield|8|27.28
+978-1-44935-573-9|Learning Python|Mark Lutz|21|34.20
+978-0-47178-597-2|Ajax For Dummies|Steve Holzner|32|11.80
+978-1-78439-700-5|Mastering Python Networking|Eric Chou|23|31.49
+978-8-59037-986-7|Programming in Lua|Roberto Ierusalimschy|12|37.10
+978-1-78439-658-9|Machine Learning in Java|Bostjan Kaluza|45|34.99"""
+    
+    with open("books.csv", "w", encoding="utf-8") as f:
+        f.write(sample_csv_content)
+
+    print("--- Тест Задания 1 ---")
+    books_data = get_books("books.csv")
+    print(books_data[:2])
+    print()
+
+    print("--- Тест Задания 2 ---")
+    python_books = filtered_books(books_data, "python")
+    print(python_books)
+    print()
+
+    print("--- Тест Задания 3 ---")
+    totals = calculate_totals(python_books)
+    print(totals)
